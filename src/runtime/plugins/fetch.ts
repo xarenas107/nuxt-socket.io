@@ -3,6 +3,7 @@ import type { FetchOptions } from 'nuxt/app'
 
 export default defineNuxtPlugin({
   dependsOn: ['nuxt-socket.io'],
+  order: 50,
   async setup() {
     const options: FetchOptions = {
       onRequest: ({ options }) => {
@@ -14,7 +15,10 @@ export default defineNuxtPlugin({
       },
     }
 
-    const $fetch = globalThis.$fetch.create(options)
-    globalThis.$fetch = $fetch
+    if ('$fetch' in globalThis) {
+      const $fetch = globalThis.$fetch.create(options)
+      globalThis.$fetch = $fetch
+      return
+    }
   },
 })

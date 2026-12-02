@@ -8,7 +8,6 @@ import { useRuntimeConfig } from 'nuxt/server'
 
 import type { ServerOptions } from 'socket.io'
 import type { SetCookie } from 'cookie'
-import type { H3EventContext } from 'nitro/h3'
 
 type CookieOptions = Omit<SetCookie, 'name' | 'value'>
 
@@ -64,7 +63,7 @@ export default definePlugin(async (nitro) => {
     const id = cookie ? getCookie(event, cookie.name) : event.req.headers.get('io') ?? undefined
     const { method } = event.req
 
-    const context = getEventContext<H3EventContext>(event)
+    const context = getEventContext(event)
     context.io = {
       server: io,
       to: (uid: string, ev: string, ...message: any[]) => {
