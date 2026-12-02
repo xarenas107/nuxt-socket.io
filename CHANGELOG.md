@@ -1,6 +1,22 @@
 # Changelog
 
 
+## v4.0.3
+
+[compare changes](https://github.com/xarenas107/nuxt-socket.io/compare/v4.0.2...v4.0.3)
+
+### 🩹 Fixes
+
+- Guard $fetch override and drop explicit H3EventContext generic ([c9f9015](https://github.com/xarenas107/nuxt-socket.io/commit/c9f9015))
+
+### 🏡 Chore
+
+- **release:** V4.0.2 ([27860e8](https://github.com/xarenas107/nuxt-socket.io/commit/27860e8))
+
+### ❤️ Contributors
+
+- Xavier ([@xarenas107](https://github.com/xarenas107))
+
 ## v4.0.2
 
 [compare changes](https://github.com/xarenas107/nuxt-socket.io/compare/v4.0.1...v4.0.2)
