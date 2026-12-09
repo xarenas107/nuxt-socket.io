@@ -60,7 +60,7 @@ export default defineNuxtConfig({
     pinia: true, // Use a Pinia store for `useSocketIOStore()` (only when `@pinia/nuxt` is installed)
     // socket.io-client options, `false` disables the client plugins
     client: {
-      path: '/websocket',
+      path: '/websocket', // Defaults to `server.path`
       autoConnect: true,
       // Cookie that identifies the client on server side, `false` sends an `io` header on `$fetch` instead
       cookie: { name: 'io', path: '/', sameSite: true, secure: true }, // `secure` is `false` in dev
@@ -73,7 +73,7 @@ export default defineNuxtConfig({
 })
 ```
 
-> `client.path` and `server.path` must match. If you change one, change both.
+> `client.path` defaults to `server.path`, so changing `server.path` is enough. Set `client.path` only when connecting to a different server.
 
 ## 🪝 Hooks
 
@@ -95,13 +95,17 @@ export default defineNuxtConfig({
 | Property                    | Description                                                                 |
 |-----------------------------|-----------------------------------------------------------------------------|
 | `server`                    | The socket.io `Server` instance                                             |
-| `getId()`                   | Socket id of the client that made the request, if any                       |
+| `getId()`                   | Id of the client that made the request (a room its sockets join), if any    |
 | `self(event, ...args)`      | Emit to the client that made the request. Returns `false` if it has no id   |
 | `to(room, event, ...args)`  | Emit to a socket id or room                                                 |
 
 > `self` and `to` append the request HTTP method as the last argument of the emitted event.
 
-> The client is identified by the `io` cookie, or by the `io` header that `$fetch` sends when `client.cookie` is `false`.
+> The client is identified by the `io` cookie: a random, `httpOnly` id the server sets on the first request. The browser sends it on the socket handshake (any transport) and on every request, so `self()` reaches all its tabs. When `client.cookie` is `false`, `$fetch` sends the socket id in an `io` header instead.
+
+> In header mode the id is the public `socket.id`: anyone who knows another client's socket id can send it and make `self()` emit to that client. Do not use `getId()` for authorization, and do not expose socket ids to other clients.
+
+> In header mode, if you pass your own `onRequest` to `$fetch`/`useFetch`, the `io` header is not added (ofetch replaces the default hook): set it yourself with `headers: { io: useSocketIO().id }`.
 
 > Use `useSocketIO()` or `useSocketIOStore()` on client side and `useSocketIO(event)` on server side, both auto-imported.
 
@@ -182,6 +186,29 @@ export default defineEventHandler(async event => {
   return null
 })
 ```
+
+## 🔒 Origin check
+
+The socket.io server accepts connections from any origin. Long-polling is already limited to your origin by the browser (no CORS headers are sent unless you set `server.cors`), but WebSocket handshakes skip CORS.
+
+If your app authenticates sockets with credentials the browser sends on its own (cookies with `SameSite=None`, HTTP auth, IP allowlists), any website could open a socket as your user (Cross-Site WebSocket Hijacking). Restrict the origins in a Nitro plugin:
+
+```js
+// server/plugins/io-origin.ts
+import { definePlugin } from 'nitro'
+
+const origins = ['https://my-app.com']
+
+export default definePlugin(nitro => {
+  nitro.hooks.hook('io:server:config', options => {
+    options.allowRequest = (req, callback) => {
+      callback(null, origins.includes(req.headers.origin))
+    }
+  })
+})
+```
+
+> `allowRequest` is a function, so it cannot be set from `nuxt.config`: use the `io:server:config` hook.
 
 ## ⬆️ Migrating from v3 (Nitro v2)
 

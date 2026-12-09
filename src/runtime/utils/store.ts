@@ -1,4 +1,4 @@
-import { reactive } from 'vue'
+import { reactive, toRefs } from 'vue'
 import { useSocketIO, useState } from '#imports'
 import { configKey } from './constants'
 import shared, { defaults } from './store.shared'
@@ -7,14 +7,13 @@ import type { Socket } from 'socket.io-client'
 
 export const store = (socket?: Socket) => {
   const io = socket || useSocketIO()
-  const { id } = io
 
-  const value = useState(`${configKey}:store`, () => new Map())
-  const state = reactive({ ...defaults, value, id })
-  const store = shared(io, state)
+  // One state per app: writes through the returned refs reach every consumer
+  const state = useState(`${configKey}:store`, defaults)
+  const store = shared(io, state.value)
 
-  return {
-    ...store.state,
+  return reactive({
+    ...toRefs(state.value),
     ...store.actions,
-  }
+  })
 }

@@ -4,8 +4,8 @@ import { getUid } from './parse-name'
 import type { Socket } from 'socket.io-client'
 import type { State, Actions } from './types'
 
-// State
-export const defaults: State = {
+// State: a factory so instances (and SSR requests) never share objects
+export const defaults = (): State => ({
   id: '',
   transport: undefined,
   value: new Map(),
@@ -15,7 +15,7 @@ export const defaults: State = {
     connected: false,
     error: null,
   },
-}
+})
 
 const shared = (socket: Socket, state: State) => {
   const actions: Actions = {

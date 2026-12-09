@@ -1,17 +1,20 @@
 import { defineNuxtPlugin, useSocketIO } from '#imports'
+
 import type { FetchOptions } from 'nuxt/app'
 
 export default defineNuxtPlugin({
   dependsOn: ['nuxt-socket.io'],
   order: 50,
-  async setup() {
+  setup() {
     const options: FetchOptions = {
-      onRequest: ({ options }) => {
+      onRequest: ({ request, options }) => {
         const socket = useSocketIO()
-
         if (!socket.id) return
-        const io = socket?.id
-        options.headers.append('io', io)
+        // Never leak the socket id to third-party origins
+        const url = typeof request === 'string' ? request : request.url
+        const { origin } = new URL(url, location.origin)
+        if (origin !== location.origin) return
+        options.headers.set('io', socket.id)
       },
     }
 

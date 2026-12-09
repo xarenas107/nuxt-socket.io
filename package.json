@@ -34,7 +34,7 @@
     "prepare": "nuxt-module-build prepare",
     "prepack": "nuxt-module-build build",
     "build": "nuxt-module-build build",
-    "dev": "nuxt dev playground",
+    "dev": "nuxt dev playground --no-tui",
     "dev:build": "nuxi build playground",
     "dev:prepare": "nuxt-module-build build --stub && nuxt-module-build prepare && nuxi prepare playground",
     "release:pre": "npm run lint && npm run test && npm run prepack && changelogen --release",
@@ -44,7 +44,6 @@
     "test:watch": "vitest watch"
   },
   "dependencies": {
-    "cookie": "^2.0.2",
     "defu": "^6.1.7",
     "engine.io": "^6.6.13",
     "nitro": "^3.0.261103-rc",
@@ -54,9 +53,9 @@
   "devDependencies": {
     "@nuxt/devtools": "^4.2.0",
     "@nuxt/eslint-config": "^1.17.0",
-    "@nuxt/kit": "^4.7.0",
+    "@nuxt/kit": "^4.7.1",
     "@nuxt/module-builder": "^1.0.4",
-    "@nuxt/schema": "^4.7.0",
+    "@nuxt/schema": "^4.7.1",
     "@nuxt/test-utils": "^4.4.0",
     "@pinia/nuxt": "^1.0.3",
     "@types/node": "^26.6.11",
@@ -65,7 +64,7 @@
     "esbuild": "^0.28.2",
     "eslint": "^10.15.0",
     "jiti": "^2.7.0",
-    "nuxt": "^4.7.0",
+    "nuxt": "^4.7.1",
     "pinia": "^4.1.0",
     "unbuild": "^3.6.1",
     "vitest": "^5.1.2"

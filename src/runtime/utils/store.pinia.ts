@@ -9,7 +9,7 @@ export const store = defineStore(configKey, () => {
   const io = useSocketIO()
   const { id } = io
 
-  const state = reactive<State>({ ...defaults, id })
+  const state = reactive<State>({ ...defaults(), id })
   const store = shared(io, state)
 
   return {

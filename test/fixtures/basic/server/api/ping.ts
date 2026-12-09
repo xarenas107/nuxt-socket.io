@@ -1,4 +1,5 @@
 import { defineHandler } from 'nitro/h3'
+import { useSocketIO } from '#imports/server'
 
 export default defineHandler((event) => {
   const io = useSocketIO(event)

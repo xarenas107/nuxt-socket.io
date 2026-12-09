@@ -16,26 +16,27 @@ import { defu } from 'defu'
 
 import type { ModuleOptions } from './types'
 
-export * from './types'
+export type * from './types'
 
 export default defineNuxtModule<ModuleOptions>({
   meta: {
     name: `@nuxt/socket.io`,
     configKey,
     compatibility: {
-      nuxt: '>=3.0.0',
+      nuxt: '>=4.7.0',
     },
   },
   defaults: nuxt => ({
     enabled: true,
+    debug: false,
     composables: true,
     client: {
-      path: '/websocket',
       autoConnect: true,
       cookie: {
         name: 'io',
         path: '/',
         sameSite: true,
+        httpOnly: true,
         secure: !nuxt.options.dev,
       },
     },
@@ -71,10 +72,16 @@ export default defineNuxtModule<ModuleOptions>({
     if (options.server) {
       const { server } = options
       options.server = typeof server === 'object' ? server : {}
+      options.server.path ||= '/websocket'
+    }
+
+    // The client follows the server path unless set on its own (e.g. external server)
+    if (options.client) {
+      options.client.path ||= options.server ? options.server.path : '/websocket'
     }
 
     const config = nuxt.options.runtimeConfig
-    config[configKey] = defu(config[configKey] || {}, options.server)
+    config[configKey] = defu(config[configKey] || {}, options.server, { debug: options.debug })
     config.public[configKey] = defu(config.public?.[configKey] || {}, options.client)
 
     // Transpile
@@ -90,7 +97,9 @@ export default defineNuxtModule<ModuleOptions>({
       addPlugin({ src: resolve(pluginsDir, 'plugin') })
       addPlugin({ src: resolve(pluginsDir, 'store') })
 
-      if (!options.client.cookie) addPlugin({ src: resolve(pluginsDir, 'fetch') })
+      if (!options.client.cookie) {
+        addPlugin({ src: resolve(pluginsDir, 'fetch'), mode: 'client' })
+      }
     }
 
     // Import composables
@@ -109,7 +118,7 @@ export default defineNuxtModule<ModuleOptions>({
     if (options.server !== false) {
       addNitroPlugin(resolve(serverDir, 'plugins/plugin'))
 
-      const path = (options.server?.path || '/socket.io').replace(/\/+$/, '')
+      const path = (options.server?.path || '/websocket').replace(/\/+$/, '')
       const handler = resolve(serverDir, 'handlers/socket')
       addServerHandler({ route: path, handler })
       addServerHandler({ route: `${path}/**`, handler })

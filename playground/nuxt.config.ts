@@ -4,5 +4,4 @@ export default defineNuxtConfig({
     autoImport: true,
   },
   compatibilityDate: 'latest',
-  io: {},
 })

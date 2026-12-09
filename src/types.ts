@@ -11,6 +11,7 @@ type ClientOptions = SocketOptions & ManagerOptions & {
 
 export interface ModuleOptions {
   enabled: boolean
+  debug?: boolean
   pinia?: boolean
   composables?: boolean
   client?: Partial<ClientOptions> | false
