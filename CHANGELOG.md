@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v4.1.0
+
+[compare changes](https://github.com/xarenas107/nuxt-socket.io/compare/v4.0.3...v4.1.0)
+
+### 🚀 Enhancements
+
+- Random httpOnly client id, client path follows server path ([0df28d5](https://github.com/xarenas107/nuxt-socket.io/commit/0df28d5))
+
+### ❤️ Contributors
+
+- Xavier ([@xarenas107](https://github.com/xarenas107))
+
 ## v4.0.3
 
 [compare changes](https://github.com/xarenas107/nuxt-socket.io/compare/v4.0.2...v4.0.3)
